@@ -1,0 +1,35 @@
+name: headers
+on:
+  schedule:
+    - cron: "30 3,11,19 * * *"
+      timezone: "Europe/Amsterdam"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: headers
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==11.0.0 numpy==2.1.3 requests==2.32.3
+      - run: python headers.py
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          NUVIO_EMAIL: ${{ secrets.NUVIO_EMAIL }}
+          NUVIO_PASSWORD: ${{ secrets.NUVIO_PASSWORD }}
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A out || exit 0
+          git diff --cached --quiet || (git commit -m "nieuwe headers" && git push)
+      # wacht tot GitHub de nieuwe afbeeldingen overal serveert, werk dan Nuvio bij
+      - if: always()
+        run: sleep 330 && python update_nuvio.py
+        env:
+          NUVIO_EMAIL: ${{ secrets.NUVIO_EMAIL }}
+          NUVIO_PASSWORD: ${{ secrets.NUVIO_PASSWORD }}
