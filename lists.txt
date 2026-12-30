@@ -1,0 +1,2 @@
+# Openbare TMDB-lijsten, een link per regel (optioneel)
+# https://www.themoviedb.org/list/JOUW-LIJSTNUMMER
