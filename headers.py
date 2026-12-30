@@ -12,7 +12,8 @@ ASIA = {"JP", "KR", "CN", "HK", "TW", "TH", "IN", "ID", "VN", "PH", "MY", "PK", 
 NOW = dt.datetime.now(ZoneInfo("Europe/Amsterdam"))
 TODAY = NOW.date()
 _S = NOW - dt.timedelta(hours=3, minutes=30)
-SLOT = _S.date().toordinal() * 3 + _S.hour // 8          # nieuw bij elke run van 03:30, 11:30, 19:30
+# nieuw bij elke run, ook handmatig: GitHub nummert elke run door
+SLOT = int(os.environ.get("GITHUB_RUN_NUMBER") or _S.date().toordinal() * 3 + _S.hour // 8)
 CACHE = {}
 
 # ---------------------------------------------------------------- TMDB
